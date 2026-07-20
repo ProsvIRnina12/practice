@@ -1,9 +1,8 @@
 from sqlalchemy.orm import Session
 from .models import Book, Category
 
-# --- Операции для Категорий ---
+# --- CRUD для Категорий ---
 
-# Создание категории (оставляем как было)
 def create_category(db: Session, title: str):
     db_item = Category(title=title)
     db.add(db_item)
@@ -11,19 +10,31 @@ def create_category(db: Session, title: str):
     db.refresh(db_item)
     return db_item
 
-# Переименовали, чтобы функция соответствовала вызову в init_db.py и main.py
 def get_all_categories(db: Session):
     return db.query(Category).all()
 
-# Оставляем старое имя как альтернативу (для совместимости, если нужно)
-def get_categories(db: Session):
-    return get_all_categories(db)
+def get_category_by_id(db: Session, category_id: int):
+    return db.query(Category).filter(Category.id == category_id).first()
+
+def update_category(db: Session, category_id: int, title: str):
+    db_category = get_category_by_id(db, category_id)
+    if db_category:
+        db_category.title = title
+        db.commit()
+        db.refresh(db_category)
+    return db_category
+
+def delete_category(db: Session, category_id: int):
+    db_category = get_category_by_id(db, category_id)
+    if db_category:
+        db.delete(db_category)
+        db.commit()
+        return True
+    return False
 
 
-# --- Операции для Книг ---
+# --- CRUD для Книг ---
 
-# Изменили имена аргументов (desc -> description, cat_id -> category_id)
-# Теперь вызов в init_db.py с именованными аргументами сработает без ошибок!
 def create_book(db: Session, title: str, description: str, price: float, category_id: int):
     db_item = Book(title=title, description=description, price=price, category_id=category_id)
     db.add(db_item)
@@ -31,27 +42,30 @@ def create_book(db: Session, title: str, description: str, price: float, categor
     db.refresh(db_item)
     return db_item
 
-# Переименовали, чтобы функция соответствовала вызову в main.py
-def get_all_books(db: Session):
-    return db.query(Book).all()
+def get_all_books(db: Session, category_id: int = None):
+    query = db.query(Book)
+    if category_id:
+        query = query.filter(Book.category_id == category_id)
+    return query.all()
 
-# Оставляем старое имя как альтернативу
-def get_books(db: Session):
-    return get_all_books(db)
+def get_book_by_id(db: Session, book_id: int):
+    return db.query(Book).filter(Book.id == book_id).first()
 
-
-# --- Другие операции ---
-
-def update_book_price(db: Session, book_id: int, new_price: float):
-    book = db.query(Book).filter(Book.id == book_id).first()
-    if book:
-        book.price = new_price
+def update_book(db: Session, book_id: int, title: str, description: str, price: float, category_id: int):
+    db_book = get_book_by_id(db, book_id)
+    if db_book:
+        db_book.title = title
+        db_book.description = description
+        db_book.price = price
+        db_book.category_id = category_id
         db.commit()
-    return book
+        db.refresh(db_book)
+    return db_book
 
 def delete_book(db: Session, book_id: int):
-    book = db.query(Book).filter(Book.id == book_id).first()
-    if book:
-        db.delete(book)
+    db_book = get_book_by_id(db, book_id)
+    if db_book:
+        db.delete(db_book)
         db.commit()
-    return True
+        return True
+    return False
