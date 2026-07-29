@@ -24,7 +24,7 @@ class Book(Base):
     price = Column(Float, nullable=False)
     url = Column(String, nullable=True)
     
-    # Каскадное удаление на уровне базы данных (ondelete="CASCADE")
+    # Каскадное удаление на уровне базы данных
     category_id = Column(
         Integer, 
         ForeignKey("categories.id", ondelete="CASCADE"), 

@@ -12,7 +12,7 @@ def list_categories(session: Session = Depends(db.get_db)):
 
 @router.get("/{category_id}", response_model=schemas.CategoryResponse)
 def get_category(category_id: int, session: Session = Depends(db.get_db)):
-    category = session.query(db.models.Category).filter(db.models.Category.id == category_id).first()
+    category = crud.get_category_by_id(session, category_id)
     if not category:
         raise HTTPException(status_code=404, detail="Категория не найдена")
     return category
